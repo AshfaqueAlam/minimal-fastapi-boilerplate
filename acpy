@@ -1,0 +1,106 @@
+import os
+
+# Directories to skip entirely to save time and space
+EXCLUDE_DIRS = {
+    "node_modules", "dist", "build", "__pycache__", ".git", ".venv", "venv",
+    "env", ".next", ".idea", ".vscode", "logs", "coverage", ".pytest_cache"
+}
+
+# Files or file extensions to explicitly skip
+EXCLUDE_EXTENSIONS = {".log", ".pyc", ".pyo", ".pyd", ".sqlite3"}
+EXCLUDE_FILES = {".env", ".env.local"} # Skipped for security reasons
+
+# Allowed file extensions for code base (FastAPI, React, Django, NextJS, etc.)
+ALLOWED_EXTENSIONS = {
+    ".ts", ".tsx", ".js", ".jsx",
+    ".py",
+    ".json", ".toml", ".yaml", ".yml", ".ini",
+    ".html", ".css", ".scss", ".md",
+    ".example", ".gitattributes", ".gitignore", ".pylintrc", ".tool-versions",
+}
+
+def get_language_tag(filename):
+    """Maps file extensions to markdown language tags for syntax highlighting."""
+    ext = os.path.splitext(filename)[1].lower()
+    lang_map = {
+        ".py": "python",
+        ".ts": "typescript",
+        ".tsx": "tsx",
+        ".js": "javascript",
+        ".jsx": "jsx",
+        ".json": "json",
+        ".html": "html",
+        ".css": "css",
+        ".scss": "scss",
+        ".md": "markdown",
+        ".yaml": "yaml",
+        ".yml": "yaml",
+        ".toml": "toml",
+        ".ini": "ini"
+    }
+    return lang_map.get(ext, "") # Defaults to blank if not found
+
+def generate_codebase_md(root_path, output_file="temp.codebase.md"):
+    """
+    Traverses a directory tree, reads code files, and combines them into
+    a single Markdown file.
+    """
+    if not os.path.exists(root_path):
+        print(f"Error: The path '{root_path}' does not exist.")
+        return
+
+    try:
+        with open(output_file, "w", encoding="utf-8") as outfile:
+            file_count = 0
+
+            for dirpath, dirnames, filenames in os.walk(root_path):
+                # Modify dirnames in-place to skip excluded directories entirely
+                dirnames[:] = [d for d in dirnames if d not in EXCLUDE_DIRS]
+
+                for filename in filenames:
+                    # 1. Skip explicit excluded files/extensions
+                    if filename in EXCLUDE_FILES or any(filename.endswith(ext) for ext in EXCLUDE_EXTENSIONS):
+                        continue
+
+                    # 2. Only process allowed extensions
+                    if not any(filename.endswith(ext) for ext in ALLOWED_EXTENSIONS):
+                        continue
+
+                    file_path = os.path.join(dirpath, filename)
+
+                    # Calculate relative path (removes the user's root path prefix)
+                    relative_path = os.path.relpath(file_path, root_path)
+
+                    # Get dynamic tag based on file type
+                    lang_tag = get_language_tag(filename)
+
+                    try:
+                        with open(file_path, "r", encoding="utf-8") as infile:
+                            content = infile.read()
+
+                            # Write the formatted output with clean relative paths
+                            outfile.write(f"# {relative_path}\n")
+                            outfile.write(f"```{lang_tag}\n")
+                            outfile.write(content)
+                            outfile.write("\n```\n\n")
+
+                            print(f"Processed: {relative_path}")
+                            file_count += 1
+
+                    except Exception as e:
+                        print(f"Skipping {relative_path}: Could not read file. Error: {e}")
+
+            print("-" * 30)
+            print(f"Done! Successfully compiled {file_count} files into '{output_file}'.")
+
+    except Exception as e:
+        print(f"Error creating output file: {e}")
+
+# --- Configuration ---
+if __name__ == "__main__":
+    target_directory = input("Enter the parent directory path: ").strip()
+
+    # Remove quotes if user copied path as "C:\Path"
+    target_directory = target_directory.replace('"', "")
+
+    generate_codebase_md(target_directory)

@@ -1,0 +1,58 @@
+{
+  // --- PYTHON SETTINGS (for apps/backend) ---
+  // "python.defaultInterpreterPath": "~/.conda/envs/mfenv/python.exe",
+  "python.analysis.extraPaths": ["./backend/src"],
+  "python.autoComplete.extraPaths": ["./backend/src"],
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.organizeImports.ruff": "explicit",
+      "source.fixAll.ruff": "explicit"
+    }
+  },
+  "ruff.lineLength": 120,
+  // "[python]": {
+  //     "editor.defaultFormatter": "ms-python.black-formatter",
+  //     "editor.formatOnSave": true,
+  //     "editor.codeActionsOnSave": {
+  //         "source.organizeImports": "always"
+  //         // "source.sortImports": "always"
+  //     },
+  // },
+  // "black-formatter.args": [
+  //     "--line-length",
+  //     "120"
+  // ],
+  "pylint.args": ["--rcfile=.vscode/.pylintrc"],
+  // "isort.args": ["--settings-path", ".vscode/.isort.cfg"],
+  // "editor.defaultFormatter": "ms-python.black-formatter",
+  // "editor.formatOnSave": true,
+
+  // --- JAVASCRIPT/TYPESCRIPT SETTINGS (for apps/frontend) ---
+  "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true
+  },
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true
+  },
+
+  // --- GENERAL SETTINGS ---
+  "files.exclude": {
+    "**/.git": true,
+    "**/.svn": true,
+    "**/.hg": true,
+    "**/CVS": true,
+    "**/.DS_Store": true,
+    "**/Thumbs.db": true,
+    "**/__pycache__": true, // Exclude Python cache from file explorer
+    "**/.pytest_cache": true,
+    "**/node_modules": true // Exclude node_modules from file explorer
+  }
+}

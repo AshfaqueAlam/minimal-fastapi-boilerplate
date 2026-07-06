@@ -1,0 +1,44 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-added-large-files
+      - id: debug-statements
+
+  # Ruff (Linter & Formatter)
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.15.20
+    hooks:
+      - id: ruff
+        args: [ "--config=backend/pyproject.toml", "--fix" ]
+      - id: ruff-format
+        args: [ "--config=backend/pyproject.toml" ]
+
+  # Import Linter (Domain Boundaries)
+  - repo: local
+    hooks:
+      - id: import-linter
+        name: Enforce Pragmatic Monolith Boundaries
+        entry: python -c "import subprocess, shutil, os; os.chdir('backend'); cmd = ['uv', 'run', 'lint-imports'] if shutil.which('uv') else ['poetry', 'run', 'lint-imports']; subprocess.run(cmd, check=True)"
+        language: system
+        types: [python]
+        pass_filenames: false
+
+  # Prettier for JSON, Markdown, and Frontend files
+  - repo: https://github.com/pre-commit/mirrors-prettier
+    rev: "v4.0.0-alpha.8"
+    hooks:
+      - id: prettier
+        types_or: [javascript, jsx, ts, tsx, json, css, markdown]
+        exclude: >
+          (?x)^(
+            frontend/.next/|
+            frontend/build/|
+            frontend/coverage/
+          )
+        additional_dependencies:
+          - prettier@3.1.0
+          - prettier-plugin-organize-imports@3.2.4

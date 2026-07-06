@@ -1,0 +1,84 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "minimal-fastapi-backend"
+version = "0.1.0"
+description = "Minimal FastAPI Boilerplate"
+requires-python = ">=3.10"
+
+dependencies = [
+    "fastapi>=0.110.0",
+    "uvicorn[standard]>=0.30.0",
+    "sqlalchemy[asyncio]>=2.0.0",
+    "alembic>=1.13.0",
+    "aiosqlite>=0.20.0",
+    "pydantic[email]>=2.6.0",
+    "pydantic-settings>=2.2.0",
+    "pyjwt>=2.8.0",
+    "pwdlib[argon2,bcrypt]>=0.2.0",
+    "python-multipart>=0.0.9"
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.1.1",
+    "pytest-asyncio>=0.23.6",
+    "pytest-cov>=5.0.0",
+    "pre-commit>=3.7.0",
+    "ruff>=0.4.1",
+    "httpx>=0.27.0",
+    "import-linter>=2.0.0"
+]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = [
+    "E",  # pycodestyle
+    "F",  # pyflakes
+    "I",  # isort (Import Sorting!)
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.poetry]
+# Run: poetry config virtualenvs.create false
+package-mode = true
+packages = [
+    { include = "app", from = "src" },
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/app"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+testpaths = ["tests"]
+# Tell pytest to look inside the src directory for the app package
+pythonpath = ["src"]
+addopts = "-v --disable-warnings --cov=app --cov-report=term-missing"
+filterwarnings = [
+    "ignore::DeprecationWarning:slowapi.*",
+]
+
+[tool.importlinter]
+root_package = "app"
+
+[[tool.importlinter.contracts]]
+name = "Pragmatic Monolith Domain Independence"
+type = "independence"
+modules = [
+    "app.modules.users",
+    "app.modules.system_config"
+    # ? Append your future domains right here. They are strictly isolated.
+]
+# This creates the "safe bridge" so domains can talk to each other synchronously
+ignore_imports = [
+    "app.modules.** -> app.modules.*.integration",
+]
+unmatched_ignore_imports_alerting = "none"
